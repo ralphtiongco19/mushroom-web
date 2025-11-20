@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mushroom Dashboard</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      background-color: #4CAF50;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .value {
+      font-size: 2em;
+      margin: 10px 0;
+    }
+    .mist-on {
+      color: blue;
+      font-weight: bold;
+    }
+    .mist-off {
+      color: gray;
+      font-weight: bold;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1em;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:active {
+      background-color: #45a049;
+    }
+    canvas {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mushroom Dashboard</h1>
+
+  <div class="container">
+    <div class="card">
+      <p>Humidity: <span id="humidity" class="value">--</span>%</p>
+      <p>Temperature: <span id="temperature" class="value">--</span>°C</p>
+      <p>Mist Maker: <span id="mistStatus" class="value">--</span></p>
+      <button id="toggleMist">Toggle Mist Maker</button>
+    </div>
+
+    <div class="card">
+      <h3>Humidity History</h3>
+      <canvas id="humidityChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Simulate sensor data
+    let humidityData = [];
+    let timeLabels = [];
+    let mistOn = false;
+
+    function updateDashboard() {
+      const humidity = Math.floor(Math.random() * 30) + 70; // 70-100%
+      const temperature = Math.floor(Math.random() * 10) + 20; // 20-30°C
+
+      document.getElementById("humidity").innerText = humidity;
+      document.getElementById("temperature").innerText = temperature;
+
+      const mistStatus = document.getElementById("mistStatus");
+      mistStatus.innerText = mistOn ? "ON" : "OFF";
+      mistStatus.className = mistOn ? "value mist-on" : "value mist-off";
+
+      // Update chart
+      if (humidityData.length >= 20) {
+        humidityData.shift();
+        timeLabels.shift();
+      }
+      humidityData.push(humidity);
+      const now = new Date();
+      timeLabels.push(`${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`);
+      humidityChart.update();
+    }
+
+    // Toggle mist maker
+    document.getElementById("toggleMist").addEventListener("click", () => {
+      mistOn = !mistOn;
+    });
+
+    // Initialize Chart.js
+    const ctx = document.getElementById('humidityChart').getContext('2d');
+    const humidityChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: timeLabels,
+        datasets: [{
+          label: 'Humidity (%)',
+          data: humidityData,
+          borderColor: 'blue',
+          backgroundColor: 'rgba(0,0,255,0.1)',
+          fill: true,
+          tension: 0.3,
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            min: 60,
+            max: 100
+          }
+        }
+      }
+    });
+
+    // Update every 1 second
+    setInterval(updateDashboard, 1000);
+    updateDashboard();
+  </script>
+
+</body>
+</html>
